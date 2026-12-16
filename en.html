@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>orlear</title>
+<meta name="description" content="Open code for your security: Seckit and VTun.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Manrope Variable";src:url(fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Manrope Variable";src:url(fonts/manrope-cyrillic.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+/* Tokens from the sph.name design system. The theme follows the chapter, not the OS. */
+:root{color-scheme:light;--page:#dce2eb;--ink:#293240;--subtle:#626d7b;--hairline:#44536d2e;--dot:#6879a2;--glass:#edf1f550;--glass-hover:#edf1f5bd;--focus:#72809e;
+--background:#edf0f3;--folio-ink:#252e3c;--folio-text:#526070;--folio-line:#cbd2dc;--contact-line:#99a5ba;--shadow-folio:-30px 0 100px #101b2c20;--gutter:4.5%}
+[data-day=night]{color-scheme:dark;--page:#181e35;--ink:#e6eaf3;--subtle:#dfe4ee;--hairline:#c0cde932;--dot:#b3b8ec;--glass:#17233bd9;--glass-hover:#34435ef2;--focus:#a5b0c4}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{line-height:1.5;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Manrope Variable",Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:color .6s,background .6s;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit;text-decoration:none}svg{display:block}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:6px}
+::selection{color:#17212f;background:#dce994}
+.ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="195 138 420 488">
+<path id="wing" d="M428 238Q455 192 492 188Q565 180 608 146Q602 182 570 200L598 197Q586 226 546 236L566 240Q545 264 512 262L524 273Q500 287 468 279L480 290Q448 297 418 284Z"/>
+<use href="#wing" transform="matrix(-1 0 0 1 808 0)"/>
+<path d="M388 200Q392 176 416 176Q434 176 440 190Q428 187 420 196Q418 216 430 236L428 284L418 304L436 334L404 322L372 334L390 304L380 284L378 236Q388 222 388 200Z"/>
+<path fill-rule="evenodd" d="M404 328L580 407V420H228V407ZM404 346L268 406H540ZM404 360L496 400H312Z"/>
+<path id="col" d="M246 431H308L292 456V560H300L306 580H244L250 560H258L262 456Z"/><use href="#col" x="84"/><use href="#col" x="170"/><use href="#col" x="254"/>
+<path d="M230 587H580V600H230ZM205 605H602V620H205Z"/></symbol></svg>
+
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:20;padding:38px var(--gutter);display:flex;align-items:center;justify-content:space-between;pointer-events:none}.top>*{pointer-events:auto}
+.wordmark{display:flex;align-items:center;gap:12px;font-size:29px;line-height:1;font-weight:780;letter-spacing:-1.8px}.wordmark svg{width:31px;height:36px;fill:currentColor}.wordmark i{font-style:normal;color:var(--dot)}
+.links{display:flex;gap:31px}.links a{padding:11px 0;font-size:14px;font-weight:520;opacity:.78}.links a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+@media(max-width:1000px){.top{padding:28px 35px}}
+@media(max-width:760px){.top{padding:18px 24px}.wordmark{font-size:26px;gap:9px}.wordmark svg{width:27px;height:32px}.links{gap:19px}.links a{font-size:13px}}
+</style>
+<header data-day="night" class="top"><a class="wordmark" href="#home" data-a="a1" aria-label="Orlear, back to start"><svg aria-hidden="true"><use href="#mark"/></svg></a>
+<nav class="links" data-a="a2" aria-label="Sections"><a data-t="nav1" href="#seckit">Projects</a><a data-t="nav2" href="#contacts">Contacts</a></nav></header>
+
+<style>
+/* the footage is dark at the top and bright in the valley: one flat multiplied tint keeps the light text readable */
+.film{position:fixed;inset:0;z-index:0;background:#2b3654}.film video{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.film::after{content:"";position:absolute;inset:0;background:#a6a8b6;mix-blend-mode:multiply}
+main{position:relative;z-index:2}main .chapter{align-items:flex-start;padding-top:19vh}
+.top,.foot,.chapter{color:var(--ink)}.top,.foot{transition:color .3s}
+.chapter{height:100vh;height:100svh;position:relative;min-height:560px;display:flex;align-items:center;padding:0 13%}
+.label{position:relative;max-width:325px;margin-bottom:5vh}
+#home.chapter{align-items:center;justify-content:center;padding:0 var(--gutter)}#home .label{max-width:none;margin:0;width:max-content;max-width:100%;top:-3vh}.strap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4em 2em;margin-top:.35em;font-size:max(15px,calc(var(--big) * .1));font-weight:500;letter-spacing:-.02em;line-height:1.3;color:rgba(255,255,255,.5)}
+#home{--big:min(26vw,42vh)}#seckit{--big:min(17vw,30vh)}#seckit.chapter{height:70vh;height:70svh;min-height:480px}#seckit.chapter{align-items:flex-end;padding:0 var(--gutter) 15vh}#seckit .label{max-width:none;margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:clamp(24px,3.5vw,56px)}#seckit h2{font-size:var(--big);font-weight:200;letter-spacing:-.04em;line-height:.8;color:rgba(255,255,255,.5);margin-left:-.04em}#seckit .strap{display:block;margin:0;font-size:clamp(18px,1.7vw,26px);font-weight:500;line-height:1.3;color:var(--ink)}#seckit .spot{margin-top:20px}#vtun{--big:min(17vw,30vh)}#vtun.chapter{height:100vh;height:100svh;align-items:flex-end;justify-content:flex-end;padding:0 var(--gutter) 15vh}#vtun .label{max-width:none;margin:0;display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:flex-end;gap:clamp(24px,3.5vw,56px);text-align:right}#vtun h2{font-size:var(--big);font-weight:200;letter-spacing:-.04em;line-height:.8;color:rgba(255,255,255,.5);margin-right:-.04em}#vtun .strap{display:block;margin:0;font-size:clamp(18px,1.7vw,26px);font-weight:500;line-height:1.3;color:var(--ink)}#vtun .meta{margin-top:10px}#vtun .spot{margin-top:20px}h1{font-size:var(--big);font-weight:200;letter-spacing:-.075em;line-height:1;color:rgba(255,255,255,.5);margin-left:-.04em}
+h2{font-size:clamp(26px,2.6vw,38px);font-weight:510;letter-spacing:-.052em;line-height:1.18}
+.say{margin-top:14px;font-size:17px;line-height:1.6;font-weight:420;text-wrap:balance}
+.meta{display:block;margin-top:14px;font-size:13px;letter-spacing:.11em;color:var(--subtle)}
+.spot{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:44px;padding:7px 17px 7px 7px;background:rgba(0,0,0,.55);border:1px solid var(--hairline);border-radius:26px;-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);font-size:14px;font-weight:530;transition:background .2s}
+.spot:hover{background:rgba(28,30,36,.72)}.spot>span:first-child{width:28px;height:28px;display:grid;place-items:center;border:1px solid;border-radius:50%;opacity:.75}
+.mail{margin-top:27px}.mail>span{font-size:14px;color:var(--ink)}.mail div{display:flex;align-items:center;gap:10px}
+.mail a{font-size:clamp(23px,2.1vw,29px);letter-spacing:-.05em;line-height:1.4;border-bottom:1px solid var(--contact-line)}
+.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}.round:hover{background:var(--hairline)}
+@media(min-width:761px) and (max-width:1000px){.chapter{padding:0 7%}.label{max-width:285px}}
+@media(max-width:760px){main .chapter{padding:0 24px 92px;align-items:flex-end}.label{margin:0}#home{--big:min(34vw,30vh)}#home.chapter,#seckit.chapter,#vtun.chapter{align-items:flex-end;justify-content:flex-start;padding:0 24px 92px}#home .label,#seckit .label{top:0}#seckit{--big:min(30vw,26vh)}#seckit .label{gap:14px}#seckit .strap{font-size:17px}#seckit .spot{margin-top:16px}#vtun{--big:min(30vw,26vh)}#vtun .label{flex-direction:column;align-items:flex-start;gap:14px;text-align:left}#vtun h2{margin:0 0 0 -.04em}#vtun .strap{font-size:17px}#vtun .meta{margin-top:6px}#vtun .spot{margin-top:16px}#vtun.chapter{padding-bottom:92px}.strap{font-size:15px;margin-top:.3em}.say{font-size:16px;margin-top:8px;max-width:270px}.meta{margin-top:8px}.spot{margin-top:16px}.mail{margin-top:14px}}
+.nudge{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);font-size:13px;letter-spacing:.11em;color:rgba(255,255,255,.7);opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}.nudge.on{opacity:1}
+@media(max-width:760px){.nudge{bottom:36px}}
+#contacts{--big:min(13vw,26vh)}#contacts.chapter{align-items:flex-end;padding:0 var(--gutter) 15vh}#contacts .label{max-width:none;width:100%;margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px clamp(24px,3.5vw,56px)}#contacts h2{font-size:var(--big);font-weight:200;letter-spacing:-.04em;line-height:.8;color:rgba(255,255,255,.5);margin-left:-.04em}#contacts .reach{position:relative}#contacts .mail:first-child{margin-top:0}#contacts #said{position:absolute;left:0;top:100%}
+@media(max-width:760px){#contacts{--big:min(21vw,22vh)}#contacts.chapter{padding:0 24px 92px}#contacts .label{flex-direction:column;align-items:flex-start;gap:14px}#contacts .mail{margin-top:14px}#contacts .mail:first-child{margin-top:0}}
+</style>
+<div class="film" id="film"><video id="hills" loop muted playsinline preload="auto" data-a="a6" aria-label="Drone footage: sunrise over a valley filled with fog, a wooded ridge slides into view"></video></div>
+<main>
+<section class="chapter" id="home" data-day="night"><div class="label"><h1>Orlear</h1><div class="strap"><p data-t="strap1">Open Source</p><p data-t="strap2">For Your Security</p></div></div><p data-t="nd" class="nudge" id="nudge" aria-hidden="true">Scroll down</p></section>
+<section class="chapter" id="seckit" data-day="night"><div class="label"><h2>Seckit</h2><div><div class="strap"><p data-t="sk1">Turns your coding agent</p><p data-t="sk2">into a security auditor</p></div><button class="spot" data-open="0" id="why-seckit"><span><svg class="ico" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span data-t="why">Learn more</span></button></div></div></section>
+<section class="chapter" id="vtun" data-day="night"><div class="label"><h2><span style="letter-spacing:.035em">V</span>Tun</h2><div><div class="strap"><p data-t="vt1">A hardened client</p><p data-t="vt2">for the vless protocol</p></div><span data-t="vt3" class="meta">In progress</span><button class="spot" data-open="1" id="why-vtun"><span><svg class="ico" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span data-t="why">Learn more</span></button></div></div></section>
+<section class="chapter" id="contacts" data-day="night"><div class="label"><h2 data-t="ct">Contacts</h2><div class="reach">
+<div class="mail"><span data-t="ct1">Vulnerability reports</span><div><a href="mailto:security@orlear.com">security@orlear.com</a><button class="round" id="copy-security" data-copy="security@orlear.com" data-a="a3" aria-label="Copy security@orlear.com"></button></div></div>
+<div class="mail"><span data-t="ct2">Design &amp; code</span><div><a href="mailto:dev@orlear.com">dev@orlear.com</a><button class="round" id="copy-dev" data-copy="dev@orlear.com" data-a="a4" aria-label="Copy dev@orlear.com"></button></div></div>
+<p id="said" role="status" style="min-height:24px;margin-top:12px;font-size:14px"></p></div></div></section>
+</main>
+
+<style>
+.foot{position:fixed;inset:auto 0 0;z-index:20;height:2px;pointer-events:none}
+.where{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500}.where i{width:18px;height:1px;background:currentColor;opacity:.3}.where span+i+span{color:var(--subtle)}
+.ticks{display:flex;gap:4px}.ticks a{width:32px;height:44px;display:grid;place-items:center;position:relative}.ticks i{width:15px;height:2px;background:currentColor;opacity:.3;transition:opacity .2s,width .2s}.ticks a:hover i{opacity:.65}.ticks .on i{width:24px;opacity:1}
+.ticks span{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.ticks a:hover span,.ticks a:focus-visible span{opacity:1}
+.ctl{display:flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--subtle)}.cue{font-size:13px;margin-right:15px}
+.bar{position:absolute;inset:auto 0 0;height:2px;background:var(--ink);opacity:.25;transform:scaleX(0);transform-origin:left}
+
+
+
+</style>
+<footer data-day="night" class="foot"><div class="bar" id="bar"></div></footer>
+
+<style>
+/* the panel is the same dark glass as the buttons */
+dialog{position:fixed;inset:16px 16px auto auto;width:min(600px,calc(100% - 32px));max-width:none;height:auto;max-height:calc(100% - 32px);margin:0;padding:22px 40px 26px;background:rgba(0,0,0,.55);border:1px solid #c0cde932;border-radius:26px;-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);color:#e6eaf3;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;--hairline:#c0cde932;--focus:#a5b0c4}
+dialog[open]{display:flex;flex-direction:column;animation:in .35s ease-out}@keyframes in{from{transform:translateX(40px);opacity:0}}
+dialog::backdrop{background:transparent}
+.shut{position:sticky;top:0;z-index:1;align-self:flex-end;margin:0 -18px 0 0;background:#191b20e0}.shut:hover{background:#33363f}dialog h2{font-size:clamp(56px,6vw,84px);font-weight:200;letter-spacing:-.04em;line-height:1;margin:0 0 34px -.04em;color:rgba(255,255,255,.5)}
+.row{border-top:1px solid #c0cde932}.row:last-of-type{border-bottom:1px solid #c0cde932}
+.row>button{display:flex;align-items:center;gap:20px;width:100%;padding:24px 0;text-align:left}.row>button:focus-visible{outline-offset:-2px}.row>button>span{flex:1}.row strong{display:block;font-size:24px;font-weight:500;letter-spacing:-.035em}.row small{display:block;margin-top:5px;font-size:14px;color:#dfe4ee}
+.more{padding:0 0 27px}.more p{font-size:16px;line-height:1.75;font-weight:420;color:#dfe4ee}.more a{display:inline-block;margin-top:10px;padding:8px 0;font-size:15px;text-decoration:underline;text-underline-offset:5px}
+.more p+p{margin-top:14px}
+.row [aria-expanded=true] .v{display:none}
+dialog footer{margin-top:auto;padding-top:40px;font-size:13px;color:#dfe4ee}
+@media(max-width:760px){dialog{inset:10px 10px auto;width:auto;max-height:calc(100% - 20px);padding:14px 22px 22px}.shut{margin-right:-10px}dialog h2{margin-bottom:26px}.row>button{padding:20px 0}.row strong{font-size:21px}}
+</style>
+<dialog id="folio" aria-labelledby="folio-title"><button class="round shut" id="shut" data-a="a5" aria-label="Close"><svg class="ico" width="21" height="21" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<h2 data-t="pr" id="folio-title">Projects</h2>
+<article class="row"><button id="row-seckit" aria-expanded="false" aria-controls="more-seckit"><span><strong>Seckit</strong><small data-t="ps">Security audits with your own agent</small></span><svg class="ico" width="19" height="19" viewBox="0 0 24 24"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button>
+<div class="more" id="more-seckit" hidden><p data-t="s1">Your agent writes code fast, and security holes slip in along the way. Seckit teaches it to find and fix them.</p>
+<p data-t="s2">The agent reads your project like an auditor, so it can catch what scanners miss. For example, that any user can open someone else’s invoice.</p>
+<p data-t="s4">Skills tell the agent how to search, tools gather the facts, and heuristics point to the riskiest places. Together they help it find holes faster, spend fewer tokens and miss less.</p>
+<p data-t="s3">Works with Claude Code, Codex, Cursor and OpenCode.</p><a data-t="s8" href="https://github.com/orlear/seckit" target="_blank" rel="noreferrer">Project page</a></div></article>
+<article class="row"><button id="row-vtun" aria-expanded="false" aria-controls="more-vtun"><span><strong>VTun</strong><small data-t="pv">Hardened vless client</small></span><svg class="ico" width="19" height="19" viewBox="0 0 24 24"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button>
+<div class="more" id="more-vtun" hidden><p data-t="v1">A vless client where security comes first. Still in progress.</p></div></article>
+<footer>Orlear</footer></dialog>
+
+<script>{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],root=document.documentElement;
+const svg=p=>`<svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const COPY=svg('<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),OK=svg('<path d="M20 6 9 17l-5-5"/>');
+const PAUSE=svg('<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>'),PLAY=svg('<path d="M5 5a2 2 0 0 1 3-1.7l12 7a2 2 0 0 1 0 3.4l-12 7A2 2 0 0 1 5 19z"/>');
+// language: a link ending in /ru, /en, #ru or #en wins; otherwise the browser decides (ru, uk, be: Russian; the rest: English)
+const RU={
+ "nav1": "Проекты",
+ "nav2": "Контакты",
+ "strap1": "Открытый код",
+ "strap2": "Для твоей безопасности",
+ "sk1": "Превращает твоего агента",
+ "sk2": "в аудитора безопасности",
+ "vt1": "Защищённый клиент",
+ "vt2": "для протокола vless",
+ "vt3": "В работе",
+ "ct": "Контакты",
+ "ct1": "Сообщить об уязвимости",
+ "ct2": "Дизайн и код",
+ "pr": "Проекты",
+ "ps": "Аудит безопасности с твоим агентом",
+ "pv": "Защищённый клиент vless",
+ "s1": "Агент быстро пишет код, и вместе с ним в проект попадают дыры. Seckit учит его находить их и исправлять.",
+ "s2": "Агент читает проект как аудитор и может заметить то, что пропускают сканеры. Например, что любой пользователь может открыть чужой счёт.",
+ "s4": "Скиллы подсказывают агенту, как искать, инструменты собирают факты, а эвристики показывают самые рискованные места. Вместе они помогают находить дыры быстрее, тратить меньше токенов и меньше пропускать.",
+ "s3": "Работает с Claude Code, Codex, Cursor и OpenCode.",
+ "s8": "Страница проекта",
+ "v1": "Клиент vless, где на первом месте защита. Пока в работе.",
+ "nd": "Листай вниз",
+ "why": "Подробнее",
+ "a1": "Orlear, в начало",
+ "a2": "Разделы",
+ "a3": "Скопировать security@orlear.com",
+ "a4": "Скопировать dev@orlear.com",
+ "a5": "Закрыть",
+ "a6": "Съёмка с дрона: рассвет над долиной в тумане, в кадр выплывает лесной хребет"
+ };
+Object.assign(RU,{ok:"Адрес скопирован.",hand:"Адрес выделен, скопируй его вручную."});
+const EN={ok:"Address copied.",hand:"Address selected, copy it by hand."};
+$$("[data-t]").forEach(e=>EN[e.dataset.t]=e.innerHTML);$$("[data-a]").forEach(e=>EN[e.dataset.a]=e.getAttribute("aria-label"));
+let L=EN;const speak=()=>{const asked=/^#(ru|en)$/i.exec(location.hash)||/\/(ru|en)\/?$/i.exec(location.pathname),lang=asked?asked[1].toLowerCase():/^(ru|uk|be)\b/i.test(navigator.language||"")?"ru":"en";
+ L=lang==="ru"?RU:EN;root.lang=lang;$$("[data-t]").forEach(e=>e.innerHTML=L[e.dataset.t]);$$("[data-a]").forEach(e=>e.setAttribute("aria-label",L[e.dataset.a]))};
+speak();addEventListener("hashchange",speak);
+// chapters: id, footer group, footer item, sky, theme
+const C=[["home","Orlear","","#dce2eb","day"],["seckit","Projects","Seckit","#273245","night"],["vtun","Projects","VTun","#181e35","night"],["contacts","Contacts","","#cbd7df","day"]];
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+
+$$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:calm.matches?"auto":"smooth"})}));
+const secs=C.map(c=>$("#"+c[0])),under=y=>Math.max(0,secs.findIndex(s=>{const b=s.getBoundingClientRect();return b.top<=y&&b.bottom>y}));
+let now=-1;const sync=()=>{
+ $("#bar").style.transform=`scaleX(${scrollY/Math.max(1,root.scrollHeight-innerHeight)})`;};
+addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);sync();
+// panel
+const rows=$$(".row>button"),openRow=n=>rows.forEach((b,i)=>{b.setAttribute("aria-expanded",i===n);b.nextElementSibling.hidden=i!==n});
+rows.forEach((b,i)=>b.onclick=()=>openRow(b.getAttribute("aria-expanded")==="true"?-1:i));
+const folio=$("#folio");$$("[data-open]").forEach(b=>b.onclick=()=>{openRow(+b.dataset.open);folio.showModal()});
+$("#shut").onclick=()=>folio.close();folio.addEventListener("click",e=>{if(e.target===folio&&e.clientX<folio.getBoundingClientRect().left)folio.close()});
+// copy
+$$("[data-copy]").forEach(b=>{b.innerHTML=COPY;let t;b.onclick=async()=>{let m=L.ok;try{await navigator.clipboard.writeText(b.dataset.copy);b.innerHTML=OK}catch{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);m=L.hand}
+ $("#said").textContent=m;clearTimeout(t);t=setTimeout(()=>{b.innerHTML=COPY;$("#said").textContent=""},2400)}});
+const film=$("#hills"),phone=innerWidth/innerHeight<1.05;film.poster=phone?"first-phone.jpg":"first.jpg";film.src=phone?"hills-phone.mp4":"hills.mp4";
+
+if(!calm.matches)film.play().catch(()=>{});
+// idle hint on the first screen
+const nudge=$("#nudge");let idle;const wake=()=>{nudge.classList.remove("on");clearTimeout(idle);idle=setTimeout(()=>{if(scrollY<innerHeight*.3)nudge.classList.add("on")},5000)};
+["scroll","pointermove","pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
+
+
+}</script>
+</body>
+</html>
